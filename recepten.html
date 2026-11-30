@@ -1,1 +1,1167 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chef Leo's Kookavontuur - Kies je Recept!</title>
+    <!-- Tailwind CSS voor responsieve en moderne styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Kindvriendelijke en goed leesbare Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Fredoka', 'cursive', 'sans-serif'],
+                        body: ['Nunito', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
 
+    <style>
+        /* Basisinstellingen & speelse achtergrond */
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #FFFBEB;
+            background-image: radial-gradient(#FDE68A 2px, transparent 2px);
+            background-size: 28px 28px;
+            color: #1F2937;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Zwevende animatie voor de mascotte */
+        @keyframes floatMascot {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-6px) rotate(2deg); }
+        }
+        .mascot-float {
+            animation: floatMascot 3.2s ease-in-out infinite;
+        }
+
+        /* Juich-animatie wanneer een recept klaar is */
+        @keyframes cheerMascot {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(1.12) rotate(-8deg); }
+            50% { transform: scale(1.15) rotate(8deg); }
+            75% { transform: scale(1.1) rotate(-4deg); }
+        }
+        .mascot-cheer {
+            animation: cheerMascot 0.8s ease-in-out 2;
+        }
+
+        /* Tekstwolkje driehoekje (desktop: links, mobiel: boven) */
+        .speech-bubble {
+            position: relative;
+        }
+        @media (min-width: 640px) {
+            .speech-bubble::before {
+                content: '';
+                position: absolute;
+                left: -14px;
+                top: 28px;
+                width: 0;
+                height: 0;
+                border-top: 12px solid transparent;
+                border-bottom: 12px solid transparent;
+                border-right: 16px solid #FFFFFF;
+            }
+            .speech-bubble-border::after {
+                content: '';
+                position: absolute;
+                left: -18px;
+                top: 26px;
+                width: 0;
+                height: 0;
+                border-top: 14px solid transparent;
+                border-bottom: 14px solid transparent;
+                border-right: 18px solid #F59E0B;
+                z-index: -1;
+            }
+        }
+        @media (max-width: 639px) {
+            .speech-bubble::before {
+                content: '';
+                position: absolute;
+                top: -14px;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 0;
+                height: 0;
+                border-left: 12px solid transparent;
+                border-right: 12px solid transparent;
+                border-bottom: 16px solid #FFFFFF;
+            }
+        }
+
+        /* Stijl voor voltooide (grijze) receptkaarten */
+        .recipe-completed {
+            filter: grayscale(100%);
+            opacity: 0.78;
+            background-color: #F3F4F6 !important;
+            border-color: #D1D5DB !important;
+        }
+        .recipe-completed:hover {
+            filter: grayscale(65%);
+            opacity: 0.92;
+        }
+
+        /* Vloeiende 3D-knop stijl */
+        .btn-chunky {
+            transition: transform 0.12s ease, box-shadow 0.12s ease;
+        }
+        .btn-chunky:active {
+            transform: translateY(3px);
+        }
+
+        /* Confetti canvas overlay */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Confetti Canvas voor feestelijke momenten -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Bovenste Navigatie & Voortgangsbalk -->
+    <header class="bg-white/90 backdrop-blur-md border-b-4 border-amber-200 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Terug naar startpagina knop -->
+            <a href="index.html" class="btn-chunky inline-flex items-center gap-2 bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold px-4 py-2.5 rounded-2xl border-2 border-amber-300 text-sm sm:text-base transition-colors">
+                <span class="text-lg">🏠</span>
+                <span>Terug naar startpagina</span>
+            </a>
+
+            <!-- Voortgangsbalk -->
+            <div class="flex items-center gap-3 flex-1 max-w-md justify-end">
+                <div class="flex-1">
+                    <div class="flex justify-between text-xs sm:text-sm font-extrabold text-amber-900 mb-1">
+                        <span>🏆 Kookskills behaald:</span>
+                        <span id="progress-text">0 van de 8</span>
+                    </div>
+                    <div class="w-full h-4 bg-amber-100 rounded-full overflow-hidden border-2 border-amber-300 p-0.5">
+                        <div id="progress-bar" class="h-full bg-gradient-to-r from-emerald-400 to-green-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+                <!-- Reset knop voor testen -->
+                <button onclick="openResetModal()" title="Voortgang wissen" class="p-2.5 text-xs font-bold text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-xl border border-gray-200 transition-colors">
+                    🔄 Reset
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hoofdcontainer -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
+
+        <!-- MASCOTTE SECTIE (Altijd zichtbaar bovenaan de werkruimte) -->
+        <section aria-label="Kookmascotte Chef Leo" class="mb-8 sticky top-20 z-30">
+            <div class="bg-gradient-to-r from-orange-100 via-amber-50 to-yellow-100 border-4 border-amber-400 rounded-3xl p-4 sm:p-5 shadow-lg flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
+                
+                <!-- Geanimeerde SVG Mascotte: Chef Leo de Kookvos -->
+                <div id="mascot-avatar" class="mascot-float flex-shrink-0 relative cursor-pointer select-none" onclick="mascotPoke()" title="Klik op Chef Leo voor een aanmoediging!">
+                    <div class="w-24 h-24 sm:w-28 sm:h-28 bg-amber-200 rounded-full border-4 border-white shadow-md flex items-center justify-center overflow-visible">
+                        <svg viewBox="0 0 140 140" class="w-24 h-24 sm:w-28 sm:h-28 overflow-visible">
+                            <!-- Koksmuts -->
+                            <g transform="translate(0, -6)">
+                                <path d="M42 42 C30 42, 26 24, 42 20 C46 8, 66 6, 70 16 C74 6, 94 8, 98 20 C114 24, 110 42, 98 42 Z" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="3"/>
+                                <rect x="44" y="37" width="52" height="10" rx="3" fill="#F3F4F6" stroke="#D1D5DB" stroke-width="2"/>
+                                <line x1="56" y1="37" x2="56" y2="47" stroke="#EF4444" stroke-width="3"/>
+                                <line x1="84" y1="37" x2="84" y2="47" stroke="#EF4444" stroke-width="3"/>
+                            </g>
+                            <!-- Vossenoren -->
+                            <polygon points="34,54 26,28 52,44" fill="#F97316" stroke="#C2410C" stroke-width="2.5" stroke-linejoin="round"/>
+                            <polygon points="36,50 31,34 48,44" fill="#FED7AA"/>
+                            <polygon points="106,54 114,28 88,44" fill="#F97316" stroke="#C2410C" stroke-width="2.5" stroke-linejoin="round"/>
+                            <polygon points="104,50 109,34 92,44" fill="#FED7AA"/>
+                            <!-- Hoofd -->
+                            <ellipse cx="70" cy="76" rx="40" ry="34" fill="#F97316" stroke="#C2410C" stroke-width="2.5"/>
+                            <!-- Witte wangen -->
+                            <path d="M30 76 C30 98, 52 108, 70 108 C88 108, 110 98, 110 76 C96 76, 84 86, 70 86 C56 86, 44 76, 30 76 Z" fill="#FFF7ED"/>
+                            <!-- Ogen -->
+                            <circle cx="54" cy="68" r="5.5" fill="#1F2937"/>
+                            <circle cx="56" cy="66" r="2" fill="#FFFFFF"/>
+                            <circle cx="86" cy="68" r="5.5" fill="#1F2937"/>
+                            <circle cx="88" cy="66" r="2" fill="#FFFFFF"/>
+                            <!-- Blosjes -->
+                            <ellipse cx="44" cy="80" rx="6" ry="3.5" fill="#FDA4AF" opacity="0.8"/>
+                            <ellipse cx="96" cy="80" rx="6" ry="3.5" fill="#FDA4AF" opacity="0.8"/>
+                            <!-- Neusje & Glimlach -->
+                            <ellipse cx="70" cy="82" rx="6" ry="4.5" fill="#1F2937"/>
+                            <path d="M61 91 Q70 100 79 91" fill="none" stroke="#1F2937" stroke-width="3" stroke-linecap="round"/>
+                            <!-- Rode Sjaal / Koksdoekje -->
+                            <path d="M46 106 Q70 116 94 106 L90 120 Q70 126 50 120 Z" fill="#EF4444" stroke="#B91C1C" stroke-width="2"/>
+                            <circle cx="70" cy="113" r="5" fill="#FACC15"/>
+                        </svg>
+                    </div>
+                    <span class="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-orange-600 text-white text-xs font-extrabold px-2.5 py-0.5 rounded-full shadow border border-white whitespace-nowrap">
+                        Chef Leo
+                    </span>
+                </div>
+
+                <!-- Tekstwolkje van Chef Leo -->
+                <div class="speech-bubble speech-bubble-border flex-1 w-full bg-white border-4 border-amber-400 rounded-2xl p-4 sm:p-5 shadow-sm">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <span id="mascot-badge" class="inline-block bg-amber-100 text-amber-800 text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-lg mb-1">
+                                👋 Welkom in de keuken!
+                            </span>
+                            <p id="mascot-text" class="text-base sm:text-lg font-bold text-gray-800 leading-snug">
+                                Hoi kleine chef! Ik ben Chef Leo. Kies hieronder één van de 8 lekkere recepten om een nieuwe kookskill te leren!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- WEERGAVE 1: OVERZICHT VAN ALLE 8 RECEPTEN -->
+        <section id="overview-view">
+            <div class="text-center mb-8">
+                <h1 class="text-3xl sm:text-5xl font-bold text-amber-900 mb-2">
+                    Kies jouw Kookavontuur! 🍳
+                </h1>
+                <p class="text-base sm:text-lg text-amber-800 font-semibold max-w-2xl mx-auto">
+                    Elk recept leert je een echte superkracht in de keuken. Heb je een recept gemaakt? Dan kleurt het kaartje grijs zodat je ziet dat je die skill al beheerst!
+                </p>
+            </div>
+
+            <!-- Grid met 8 Receptkaarten -->
+            <div id="recipes-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Wordt dynamisch gevuld via JavaScript -->
+            </div>
+        </section>
+
+        <!-- WEERGAVE 2: INTERACTIEF RECEPT & STAPPENPLAN (Verborgen totdat een recept gekozen wordt) -->
+        <section id="detail-view" class="hidden">
+            <!-- Terug knop -->
+            <div class="mb-5">
+                <button onclick="showOverview()" class="btn-chunky inline-flex items-center gap-2 bg-white hover:bg-amber-100 text-amber-900 font-extrabold px-5 py-3 rounded-2xl border-4 border-amber-300 shadow-sm text-base">
+                    <span>⬅️</span>
+                    <span>Terug naar alle recepten</span>
+                </button>
+            </div>
+
+            <!-- Recept Kaart Container -->
+            <div class="bg-white border-4 border-amber-300 rounded-3xl shadow-xl overflow-hidden">
+                
+                <!-- Recept Header -->
+                <div id="detail-header" class="p-6 sm:p-8 bg-gradient-to-r from-amber-100 to-orange-100 border-b-4 border-amber-200 flex flex-col md:flex-row items-center justify-between gap-6">
+                    <div class="flex flex-col sm:flex-row items-center text-center sm:text-left gap-5">
+                        <div id="detail-emoji" class="w-24 h-24 sm:w-28 sm:h-28 bg-white rounded-3xl border-4 border-amber-300 shadow-md flex items-center justify-center text-6xl sm:text-7xl select-none">
+                            🍓
+                        </div>
+                        <div>
+                            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 mb-2">
+                                <span id="detail-skill-badge" class="bg-orange-500 text-white font-extrabold px-3.5 py-1 rounded-full text-sm shadow-sm">
+                                    ⭐ Skill: Veilig snijden & rijgen
+                                </span>
+                                <span id="detail-time-badge" class="bg-white text-amber-900 font-bold px-3 py-1 rounded-full text-sm border-2 border-amber-300">
+                                    ⏱️ 15 min
+                                </span>
+                                <span id="detail-completed-badge" class="hidden bg-emerald-600 text-white font-extrabold px-3.5 py-1 rounded-full text-sm">
+                                    ✅ Al gemaakt!
+                                </span>
+                            </div>
+                            <h2 id="detail-title" class="text-3xl sm:text-4xl font-bold text-gray-900">
+                                Regenboog Fruitspiesjes
+                            </h2>
+                            <p id="detail-description" class="text-gray-700 font-semibold mt-1 text-base sm:text-lg">
+                                Maak een vrolijke regenboog op een stokje met jouw favoriete zoete fruit!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recept Inhoud: Ingrediënten & Stappenplan -->
+                <div class="p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+                    
+                    <!-- Linkerkolom: Afvinkbare Ingrediënten & Benodigdheden -->
+                    <div class="lg:col-span-5 bg-amber-50/80 border-4 border-amber-200 rounded-3xl p-5 sm:p-6 h-fit">
+                        <h3 class="text-2xl font-bold text-amber-900 mb-1 flex items-center gap-2">
+                            <span>🛒</span> Wat heb je nodig?
+                        </h3>
+                        <p class="text-sm text-amber-800 font-semibold mb-4">
+                            Tik op de vakjes om af te vinken wat je klaar hebt gezet!
+                        </p>
+                        <ul id="detail-ingredients" class="space-y-2.5">
+                            <!-- Wordt gevuld met JavaScript -->
+                        </ul>
+                    </div>
+
+                    <!-- Rechterkolom: Interactief Stappenplan -->
+                    <div class="lg:col-span-7 flex flex-col justify-between">
+                        <div>
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                                <h3 class="text-2xl font-bold text-gray-900 flex items-center gap-2">
+                                    <span>👨‍🍳</span> Kookstappen
+                                </h3>
+                                <!-- Interactieve Stap-voor-stap navigatie voor Chef Leo -->
+                                <div class="flex items-center gap-2 bg-amber-100 p-1.5 rounded-2xl border-2 border-amber-300">
+                                    <button id="prev-step-btn" onclick="changeStep(-1)" class="px-3 py-1.5 bg-white hover:bg-amber-200 disabled:opacity-40 text-amber-900 font-extrabold rounded-xl text-sm shadow-sm transition">
+                                        ◀ Vorige
+                                    </button>
+                                    <span id="step-indicator" class="text-xs sm:text-sm font-extrabold text-amber-900 px-2">
+                                        Stap 1 / 4
+                                    </span>
+                                    <button id="next-step-btn" onclick="changeStep(1)" class="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 disabled:opacity-40 text-white font-extrabold rounded-xl text-sm shadow-sm transition">
+                                        Volgende ▶
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Lijst met genummerde kookstappen -->
+                            <div id="detail-steps" class="space-y-4">
+                                <!-- Wordt gevuld met JavaScript -->
+                            </div>
+                        </div>
+
+                        <!-- Grote "Ik ben klaar met koken!" knop onderaan -->
+                        <div class="mt-8 pt-6 border-t-4 border-dashed border-amber-200 text-center">
+                            <p class="text-gray-600 font-bold mb-3 text-sm sm:text-base">
+                                Heb je alle stappen gevolgd en is je gerecht klaar?
+                            </p>
+                            <button id="finish-cooking-btn" onclick="completeCurrentRecipe()" class="btn-chunky w-full sm:w-auto bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-600 hover:to-green-700 text-white font-display text-xl sm:text-2xl px-8 py-4 rounded-3xl border-b-4 border-green-800 shadow-lg inline-flex items-center justify-center gap-3 cursor-pointer">
+                                <span>Ik ben klaar met koken!</span>
+                                <span class="text-2xl sm:text-3xl">🎉</span>
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Feestelijke Felicitatie Modal (na klikken op "Ik ben klaar met koken!") -->
+    <div id="celebration-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white border-4 border-amber-400 rounded-3xl max-w-md w-full p-6 sm:p-8 text-center shadow-2xl transform transition-all">
+            <div class="text-7xl mb-3 animate-bounce">🏆</div>
+            <h2 class="text-3xl font-bold text-amber-900 mb-2">
+                Super gedaan, Topchef!
+            </h2>
+            <p id="celebration-message" class="text-gray-700 font-bold text-lg mb-4">
+                Je hebt het recept afgerond en een nieuwe kookskill geleerd!
+            </p>
+            <div id="celebration-skill-box" class="bg-emerald-100 border-2 border-emerald-400 text-emerald-900 font-extrabold px-4 py-3 rounded-2xl mb-6 text-base">
+                ⭐ Skill behaald!
+            </div>
+            <button onclick="closeCelebrationAndReturn()" class="btn-chunky w-full bg-amber-500 hover:bg-amber-600 text-white font-display text-xl py-3.5 px-6 rounded-2xl border-b-4 border-amber-700 shadow-md">
+                Terug naar alle recepten 🚀
+            </button>
+        </div>
+    </div>
+
+    <!-- Reset Bevestigings-Modal (zonder alert/confirm) -->
+    <div id="reset-modal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white border-4 border-red-300 rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl">
+            <div class="text-5xl mb-2">🔄</div>
+            <h3 class="text-2xl font-bold text-gray-900 mb-2">Opnieuw beginnen?</h3>
+            <p class="text-gray-600 font-semibold mb-6">
+                Wil je alle gemaakte recepten weer resetten zodat je opnieuw kunt oefenen?
+            </p>
+            <div class="flex gap-3">
+                <button onclick="closeResetModal()" class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 font-extrabold py-3 rounded-2xl">
+                    Annuleren
+                </button>
+                <button onclick="confirmResetProgress()" class="flex-1 bg-red-500 hover:bg-red-600 text-white font-extrabold py-3 rounded-2xl">
+                    Ja, reset!
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="text-center py-6 text-amber-800/80 font-bold text-sm">
+        Gemaakt voor kleine keukenhelden 🦊🍴 Eet smakelijk!
+    </footer>
+
+    <!-- JAVASCRIPT LOGICA -->
+    <script>
+        /**
+         * Dataset met alle 8 kindvriendelijke recepten, specifieke kookskills,
+         * ingrediënten en stap-voor-stap uitleg van Chef Leo.
+         */
+        const RECIPES = [
+            {
+                id: 1,
+                title: "Regenboog Fruitspiesjes",
+                skill: "Veilig snijden & rijgen",
+                emoji: "🍓",
+                time: "15 min",
+                colorBg: "bg-rose-100",
+                colorBorder: "border-rose-300",
+                badgeColor: "bg-rose-500",
+                description: "Maak een vrolijke regenboog op een stokje met jouw favoriete zoete fruit!",
+                introTip: "Superkeuze! Bij de Regenboog Fruitspiesjes oefenen we veilig snijden met de 'klauwgreep'. Vraag even of een volwassene meekijkt met het mes!",
+                ingredients: [
+                    "4 aardbeien (rood)",
+                    "4 partjes mandarijn (oranje)",
+                    "4 blokjes ananas of mango (geel)",
+                    "1 kiwi (groen)",
+                    "8 blauwe bessen (blauw/paars)",
+                    "4 houten satéprikkers",
+                    "Snijplank & kindvriendelijk mesje"
+                ],
+                steps: [
+                    {
+                        text: "Was al het fruit goed schoon onder de koude kraan en dep het droog met keukenpapier.",
+                        tip: "Tip van Leo: Schoon fruit is extra lekker en fris! Vergeet ook je eigen handen niet te wassen."
+                    },
+                    {
+                        text: "Haal de kroontjes van de aardbeien en schil de kiwi. Snijd het fruit in hapklare stukjes.",
+                        tip: "Tip van Leo: Gebruik de klauwgreep! Houd je vingers krom als een poezenpootje zodat je nooit in je vingers snijdt."
+                    },
+                    {
+                        text: "Pak een satéprikker en rijg het fruit in de kleuren van de regenboog: rood, oranje, geel, groen en blauw!",
+                        tip: "Tip van Leo: Pas op voor het puntje van het stokje. Schuif het fruit er voorzichtig op."
+                    },
+                    {
+                        text: "Leg alle regenboogspiesjes mooi naast elkaar op een groot bord. Tijd om te smullen!",
+                        tip: "Tip van Leo: Wauw, wat een kleuren! Klik op de groene knop als je klaar bent!"
+                    }
+                ]
+            },
+            {
+                id: 2,
+                title: "Vrolijke Pannenkoeken",
+                skill: "Beslag mixen & bakken",
+                emoji: "🥞",
+                time: "25 min",
+                colorBg: "bg-amber-100",
+                colorBorder: "border-amber-300",
+                badgeColor: "bg-amber-500",
+                description: "Bak goudgele pannenkoeken en versier ze met een lachend gezichtje!",
+                introTip: "Mmm, pannenkoeken! Vandaag leer je hoe je een glad beslag zonder klontjes maakt. Een volwassene helpt je straks bij het hete fornuis.",
+                ingredients: [
+                    "150 gram zelfrijzend bakmeel (of bloem)",
+                    "1 ei",
+                    "250 ml melk",
+                    "Snufje zout",
+                    "Beetje boter om in te bakken",
+                    "Versiering: rozijntjes, banaan of stroop",
+                    "Mengkom & garde"
+                ],
+                steps: [
+                    {
+                        text: "Doe het bakmeel en een klein snufje zout in een grote mengkom. Maak een kuiltje in het midden.",
+                        tip: "Tip van Leo: Een kuiltje in de bloem zorgt ervoor dat de melk en het ei niet alle kanten op spetteren!"
+                    },
+                    {
+                        text: "Breek het ei boven het kuiltje, schenk de helft van de melk erbij en klop goed met de garde.",
+                        tip: "Tip van Leo: Roer vanuit het midden steeds grotere rondjes, dan krijg je een superglad beslag!"
+                    },
+                    {
+                        text: "Schenk de rest van de melk erbij en roer tot alle klontjes verdwenen zijn.",
+                        tip: "Tip van Leo: Ziet het beslag eruit als dikke verf? Dan is het precies goed!"
+                    },
+                    {
+                        text: "Laat een volwassene een klontje boter smelten in de koekenpan. Bak de pannenkoeken goudbruin en versier ze op je bord!",
+                        tip: "Tip van Leo: Maak oogjes van blauwe bessen en een glimlach van een plakje banaan!"
+                    }
+                ]
+            },
+            {
+                id: 3,
+                title: "Mini Gezonde Pizza's",
+                skill: "Deeg beleggen & oven gebruiken",
+                emoji: "🍕",
+                time: "20 min",
+                colorBg: "bg-orange-100",
+                colorBorder: "border-orange-300",
+                badgeColor: "bg-orange-500",
+                description: "Versier je eigen knapperige mini-pizza met groenten en gesmolten kaas.",
+                introTip: "Mamma mia! Bij deze mini-pizza's ben jij de kunstenaar. We oefenen netjes beleggen en veilig werken met de oven (met ovenwanten!).",
+                ingredients: [
+                    "2 volkoren pitabroodjes of mini-pizzabodems",
+                    "4 eetlepels tomatensaus (passata)",
+                    "Handje geraspte kaas",
+                    "4 cherrytomaatjes in plakjes",
+                    "Paar blokjes paprika & mais",
+                    "Snufje Italiaanse kruiden (oregano)",
+                    "Bakplaat met bakpapier & ovenwanten"
+                ],
+                steps: [
+                    {
+                        text: "Vraag een volwassene om de oven voor te verwarmen op 200 graden en leg bakpapier op de bakplaat.",
+                        tip: "Tip van Leo: De oven wordt heel heet, dus die zetten we alvast klaar voordat we gaan versieren."
+                    },
+                    {
+                        text: "Besmeer de pitabroodjes met de achterkant van een lepel met een dun laagje tomatensaus.",
+                        tip: "Tip van Leo: Laat een klein randje vrij aan de buitenkant, net als bij een echte pizzeria!"
+                    },
+                    {
+                        text: "Strooi eerst de geraspte kaas erover en leg daarna de plakjes tomaat, paprika en mais erop.",
+                        tip: "Tip van Leo: Door de kaas onder de groenten te doen, plakken je groenten goed vast!"
+                    },
+                    {
+                        text: "Bak de pizza's in ongeveer 8 tot 10 minuten goudbruin en knapperig. Gebruik ovenwanten bij het uithalen!",
+                        tip: "Tip van Leo: Laat de pizza 2 minuutjes afkoelen voordat je een hap neemt, gesmolten kaas is heet!"
+                    }
+                ]
+            },
+            {
+                id: 4,
+                title: "Knapperige Groentewrap",
+                skill: "Smeren & strak oprollen",
+                emoji: "🌯",
+                time: "10 min",
+                colorBg: "bg-emerald-100",
+                colorBorder: "border-emerald-300",
+                badgeColor: "bg-emerald-600",
+                description: "Smeer een zachte tortilla vol met roomkaas en knapperige groenten en rol hem strak op!",
+                introTip: "Smeren en strak oprollen is een echte chef-skill! Hoe strakker je rolt, hoe mooier je wrap-rolletjes straks blijven zitten.",
+                ingredients: [
+                    "2 grote volkoren tortillawraps",
+                    "3 eetlepels kruidenroomkaas of hummus",
+                    "4 blaadjes knapperige sla",
+                    "Stukje komkommer in dunne reepjes",
+                    "Handje geraspte wortel",
+                    "Optioneel: 2 plakjes kipfilet of kaas",
+                    "Smeermes & snijplank"
+                ],
+                steps: [
+                    {
+                        text: "Leg de tortilla plat op je snijplank en smeer hem helemaal in met kruidenroomkaas of hummus.",
+                        tip: "Tip van Leo: Smeer de roomkaas helemaal tot aan de randjes, dat werkt als eetbare lijm!"
+                    },
+                    {
+                        text: "Leg de blaadjes sla in het midden en verdeel de reepjes komkommer en geraspte wortel erover.",
+                        tip: "Tip van Leo: Leg niet té veel vulling op elkaar, anders past het rollen straks niet meer."
+                    },
+                    {
+                        text: "Rol de wrap vanaf de onderkant zo strak mogelijk op tot een mooie rol.",
+                        tip: "Tip van Leo: Duw met je vingers de vulling zachtjes naar binnen terwijl je rolt!"
+                    },
+                    {
+                        text: "Snijd de rol schuin doormidden of in vrolijke kleine sushi-rolletjes.",
+                        tip: "Tip van Leo: Kijk eens naar die mooie spiraal aan de binnenkant! Goed gerold!"
+                    }
+                ]
+            },
+            {
+                id: 5,
+                title: "Bananen-Havermout Koekjes",
+                skill: "Prakken & kneden",
+                emoji: "🍪",
+                time: "25 min",
+                colorBg: "bg-yellow-100",
+                colorBorder: "border-yellow-300",
+                badgeColor: "bg-yellow-600",
+                description: "Gezonde, zoete koekjes van maar 2 hoofdingrediënten die je zelf mag prakken en kneden!",
+                introTip: "Wist je dat je van rijpe bananen en havermout superlekkere koekjes kunt bakken zonder suiker? Pak je vork maar vast om te prakken!",
+                ingredients: [
+                    "2 rijpe bananen (met bruine spikkels)",
+                    "100 gram havermout",
+                    "Snufje kaneel",
+                    "Handje rozijnen of kleine stukjes pure chocolade",
+                    "Kom & vork",
+                    "Bakplaat met bakpapier"
+                ],
+                steps: [
+                    {
+                        text: "Verwarm de oven voor op 180 graden. Pel de bananen en doe ze in een kom.",
+                        tip: "Tip van Leo: Hoe rijper de banaan, hoe zoeter en zachter hij is om te prakken!"
+                    },
+                    {
+                        text: "Prak de bananen met een vork helemaal fijn tot een gladde bananenmoes.",
+                        tip: "Tip van Leo: Gebruik de achterkant van je vork en duw alle bultjes plat!"
+                    },
+                    {
+                        text: "Roer de havermout, kaneel en rozijntjes erdoor en kneed het met schone handen tot een stevig deeg.",
+                        tip: "Tip van Leo: Is het deeg nog een beetje nat? Doe er dan nog een klein lepeltje havermout bij."
+                    },
+                    {
+                        text: "Maak 6 tot 8 platte rondjes op de bakplaat en bak ze in 15 minuten goudbruin in de oven.",
+                        tip: "Tip van Leo: Druk de koekjes een beetje plat met je handpalm, want ze zakken in de oven niet meer uit."
+                    }
+                ]
+            },
+            {
+                id: 6,
+                title: "Zelfgemaakte Tomatensoep",
+                skill: "Roeren & groenten koken",
+                emoji: "🍅",
+                time: "30 min",
+                colorBg: "bg-red-100",
+                colorBorder: "border-red-300",
+                badgeColor: "bg-red-500",
+                description: "Kook een warme pan vol vitamine-soep met verse tomaten en groenten!",
+                introTip: "Een echte chef kan zijn eigen soep koken! We oefenen met groenten bakken en rustig roeren in de soeppan (samen met een volwassene).",
+                ingredients: [
+                    "500 gram rijpe trostomaten",
+                    "1 klein uitje & 1 teentje knoflook",
+                    "1 wortel (in kleine plakjes)",
+                    "500 ml groentebouillon (water + 1 bouillonblokje)",
+                    "1 eetlepel olijfolie",
+                    "Paar blaadjes verse basilicum",
+                    "Soeppan, pollepel & staafmixer"
+                ],
+                steps: [
+                    {
+                        text: "Snijd de tomaten in kwarten, de wortel in dunne plakjes en pel en snipper het uitje.",
+                        tip: "Tip van Leo: Vraag hulp bij het uitje als je ogen een beetje gaan prikken!"
+                    },
+                    {
+                        text: "Verhit de olijfolie in de soeppan en bak de ui en wortel 3 minuutjes terwijl je rustig roert.",
+                        tip: "Tip van Leo: Houd het handvat van de pan met één hand vast terwijl je met de pollepel roert."
+                    },
+                    {
+                        text: "Doe de tomaten en de groentebouillon erbij en laat de soep 15 minuten zachtjes pruttelen.",
+                        tip: "Tip van Leo: Zie je de bubbeltjes? Nu worden alle groenten lekker zacht!"
+                    },
+                    {
+                        text: "Laat een volwassene de soep glad pureren met de staafmixer en versier met basilicum.",
+                        tip: "Tip van Leo: Pas op voor spetters tijdens het mixen! Serveer met een stukje brood."
+                    }
+                ]
+            },
+            {
+                id: 7,
+                title: "Roerei op Toast",
+                skill: "Eieren tikken & kloppen",
+                emoji: "🍳",
+                time: "12 min",
+                colorBg: "bg-sky-100",
+                colorBorder: "border-sky-300",
+                badgeColor: "bg-sky-500",
+                description: "Leer hoe je een ei tikt zonder schilletjes en maak het luchtigste roerei op toast!",
+                introTip: "Eieren tikken zonder stukjes schaal is een magische truc! Tik het ei op een platte tafel in plaats van op de rand van de kom. Probeer maar!",
+                ingredients: [
+                    "2 verse eieren",
+                    "2 eetlepels melk",
+                    "2 sneetjes volkorenbrood (geroosterd)",
+                    "Klontje roomboter",
+                    "Snufje peper en zout",
+                    "Optioneel: beetje bieslook",
+                    "Kommetje, vork & koekenpan"
+                ],
+                steps: [
+                    {
+                        text: "Tik de eieren voorzichtig op het aanrecht en trek de schaal boven een kommetje open.",
+                        tip: "Tip van Leo: Zit er toch een klein schilletje in? Vis hem eruit met de grote eierschaal, die trekt hem aan als een magneet!"
+                    },
+                    {
+                        text: "Giet de 2 eetlepels melk erbij en klop het eimengsel luchtig met een vork.",
+                        tip: "Tip van Leo: Klop flink door elkaar zodat het eigeel en eiwit één gele kleur worden!"
+                    },
+                    {
+                        text: "Smelt de boter in een koekenpan op laag vuur, giet het ei erin en schuif het steeds rustig om met een spatel.",
+                        tip: "Tip van Leo: Niet te hard bakken! Op laag vuur blijft je roerei lekker zacht en romig."
+                    },
+                    {
+                        text: "Rooster de boterhammen, schep het warme roerei erop en strooi er een beetje bieslook over.",
+                        tip: "Tip van Leo: Wat een heerlijk ontbijt of lunch voor een echte topchef!"
+                    }
+                ]
+            },
+            {
+                id: 8,
+                title: "Aardbeien-Yoghurt Smoothie",
+                skill: "Afmeten & blenden",
+                emoji: "🥤",
+                time: "8 min",
+                colorBg: "bg-purple-100",
+                colorBorder: "border-purple-300",
+                badgeColor: "bg-purple-500",
+                description: "Meet de ingrediënten precies af in de maatbeker en mix een romige roze smoothie!",
+                introTip: "Bij smoothies draait alles om goed afmeten met de maatbeker en veilig blenden. Vergeet niet eerst de deksel goed op de blender te doen!",
+                ingredients: [
+                    "150 gram zoete aardbeien (vers of uit de diepvries)",
+                    "1 rijpe banaan",
+                    "200 ml milde yoghurt",
+                    "100 ml halfvolle melk of sinaasappelsap",
+                    "Maatbeker & blender",
+                    "2 vrolijke glazen & herbruikbare rietjes"
+                ],
+                steps: [
+                    {
+                        text: "Meet met de maatbeker precies 200 ml yoghurt en 100 ml melk af en giet het in de blender.",
+                        tip: "Tip van Leo: Zet de maatbeker plat op het aanrecht en kijk op ooghoogte tot het streepje!"
+                    },
+                    {
+                        text: "Haal de kroontjes van de aardbeien, pel de banaan en breek hem in stukjes boven de blender.",
+                        tip: "Tip van Leo: Banaan maakt je smoothie heerlijk romig en zoet zonder extra suiker!"
+                    },
+                    {
+                        text: "Doe de deksel heel stevig op de blender en mix in 30 seconden tot een gladde roze drank.",
+                        tip: "Tip van Leo: Altijd eerst controleren of de deksel dicht zit voordat je op de knop drukt!"
+                    },
+                    {
+                        text: "Schenk de smoothie voorzichtig in twee mooie glazen en versier de rand met een aardbei.",
+                        tip: "Tip van Leo: Proost! Je hebt alle kookskills supergoed geoefend!"
+                    }
+                ]
+            }
+        ];
+
+        // State variabelen
+        const STORAGE_KEY = 'chef_leo_completed_recipes_v1';
+        let completedRecipeIds = [];
+        let currentRecipe = null;
+        let currentStepIndex = 0;
+
+        /**
+         * Initialisatie bij het laden van de pagina
+         */
+        window.addEventListener('DOMContentLoaded', () => {
+            loadProgress();
+            renderOverview();
+            updateProgressBar();
+        });
+
+        /**
+         * Haalt voltooide recepten op uit localStorage
+         */
+        function loadProgress() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    completedRecipeIds = JSON.parse(saved);
+                }
+            } catch (e) {
+                console.warn("Kon voortgang niet laden uit localStorage:", e);
+                completedRecipeIds = [];
+            }
+        }
+
+        /**
+         * Slaat voltooide recepten op in localStorage
+         */
+        function saveProgress() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(completedRecipeIds));
+            } catch (e) {
+                console.warn("Kon voortgang niet opslaan:", e);
+            }
+        }
+
+        /**
+         * Update de voortgangsbalk bovenaan de pagina
+         */
+        function updateProgressBar() {
+            const total = RECIPES.length;
+            const count = completedRecipeIds.length;
+            const percentage = Math.round((count / total) * 100);
+
+            document.getElementById('progress-text').textContent = `${count} van de ${total}`;
+            document.getElementById('progress-bar').style.width = `${percentage}%`;
+        }
+
+        /**
+         * Update het tekstwolkje van Chef Leo met een speelse tekst
+         */
+        function updateMascotSpeech(badgeText, messageText, cheer = false) {
+            const badgeEl = document.getElementById('mascot-badge');
+            const textEl = document.getElementById('mascot-text');
+            const avatarEl = document.getElementById('mascot-avatar');
+
+            badgeEl.textContent = badgeText;
+            textEl.textContent = messageText;
+
+            if (cheer) {
+                avatarEl.classList.remove('mascot-cheer');
+                void avatarEl.offsetWidth; // Forceer reflow zodat animatie opnieuw start
+                avatarEl.classList.add('mascot-cheer');
+            }
+        }
+
+        /**
+         * Speelse reactie als het kind op Chef Leo klikt
+         */
+        function mascotPoke() {
+            const encouragements = [
+                "Je bent supergoed bezig! Vergeet niet altijd je handen te wassen voordat je begint. 🧼",
+                "Wist je dat proeven tijdens het koken het allerbelangrijkste werk van een chef is? 😋",
+                "Ruim tussendoor steeds je spulletjes op, dan blijft je aanrecht netjes en veilig! ✨",
+                "Vraag altijd even hulp aan een volwassene bij hete pannen, de oven of scherpe messen! 🔥"
+            ];
+            const randomMsg = encouragements[Math.floor(Math.random() * encouragements.length)];
+            updateMascotSpeech("🦊 Chef Leo zegt:", randomMsg, true);
+        }
+
+        /**
+         * Rendert het overzicht van de 8 receptkaarten
+         */
+        function renderOverview() {
+            const grid = document.getElementById('recipes-grid');
+            grid.innerHTML = '';
+
+            RECIPES.forEach((recipe) => {
+                const isCompleted = completedRecipeIds.includes(recipe.id);
+
+                const card = document.createElement('article');
+                card.onclick = () => openRecipe(recipe.id);
+                card.setAttribute('role', 'button');
+                card.setAttribute('tabindex', '0');
+                card.onkeydown = (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        openRecipe(recipe.id);
+                    }
+                };
+
+                // Als het recept al gemaakt is, voegen we de grijze klasse toe
+                card.className = `group relative cursor-pointer rounded-3xl border-4 p-5 shadow-md transition-all duration-200 hover:-translate-y-1.5 hover:shadow-xl flex flex-col justify-between ${
+                    isCompleted 
+                        ? 'recipe-completed' 
+                        : `${recipe.colorBg} ${recipe.colorBorder}`
+                }`;
+
+                card.innerHTML = `
+                    <!-- Stempel 'Al gemaakt!' wanneer voltooid -->
+                    ${isCompleted ? `
+                        <div class="absolute top-3 right-3 bg-gray-700 text-white text-xs font-extrabold px-3 py-1 rounded-full shadow flex items-center gap-1 z-10">
+                            <span>Al gemaakt!</span>
+                            <span>✅</span>
+                        </div>
+                    ` : `
+                        <div class="absolute top-3 right-3 bg-white/90 text-gray-700 text-xs font-extrabold px-2.5 py-1 rounded-full border border-gray-200">
+                            ⏱️ ${recipe.time}
+                        </div>
+                    `}
+
+                    <div>
+                        <!-- Recept Emoji Illustratie -->
+                        <div class="w-20 h-20 mx-auto my-3 bg-white rounded-2xl border-2 border-white shadow-sm flex items-center justify-center text-5xl group-hover:scale-110 transition-transform">
+                            ${recipe.emoji}
+                        </div>
+
+                        <!-- Skill Badge -->
+                        <div class="text-center mb-2">
+                            <span class="inline-block ${isCompleted ? 'bg-gray-600' : recipe.badgeColor} text-white text-xs font-extrabold px-3 py-1 rounded-full shadow-sm">
+                                ⭐ ${recipe.skill}
+                            </span>
+                        </div>
+
+                        <!-- Titel & Korte beschrijving -->
+                        <h2 class="text-xl font-bold text-gray-900 text-center mb-1.5 leading-tight">
+                            ${recipe.title}
+                        </h2>
+                        <p class="text-sm text-gray-700 font-semibold text-center line-clamp-2">
+                            ${recipe.description}
+                        </p>
+                    </div>
+
+                    <!-- Actieknop onderaan de kaart -->
+                    <div class="mt-5 pt-3 border-t-2 border-black/5 text-center">
+                        <span class="inline-flex items-center justify-center gap-1.5 w-full py-2.5 px-4 rounded-2xl font-extrabold text-sm ${
+                            isCompleted 
+                                ? 'bg-gray-300 text-gray-800' 
+                                : 'bg-white text-gray-900 shadow-sm group-hover:bg-amber-400 group-hover:text-white transition-colors'
+                        }">
+                            <span>${isCompleted ? 'Nog eens bekijken 👀' : 'Start met koken! 👨‍🍳'}</span>
+                        </span>
+                    </div>
+                `;
+
+                grid.appendChild(card);
+            });
+        }
+
+        /**
+         * Opent een specifiek recept in de detailweergave
+         */
+        function openRecipe(recipeId) {
+            currentRecipe = RECIPES.find(r => r.id === recipeId);
+            if (!currentRecipe) return;
+
+            currentStepIndex = 0;
+            const isCompleted = completedRecipeIds.includes(currentRecipe.id);
+
+            // Wissel views
+            document.getElementById('overview-view').classList.add('hidden');
+            document.getElementById('detail-view').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            // Vul header informatie
+            document.getElementById('detail-emoji').textContent = currentRecipe.emoji;
+            document.getElementById('detail-title').textContent = currentRecipe.title;
+            document.getElementById('detail-description').textContent = currentRecipe.description;
+            document.getElementById('detail-skill-badge').textContent = `⭐ Skill: ${currentRecipe.skill}`;
+            document.getElementById('detail-time-badge').textContent = `⏱️ ${currentRecipe.time}`;
+
+            const completedBadge = document.getElementById('detail-completed-badge');
+            if (isCompleted) {
+                completedBadge.classList.remove('hidden');
+            } else {
+                completedBadge.classList.add('hidden');
+            }
+
+            // Vul afvinkbare ingrediëntenlijst
+            const ingList = document.getElementById('detail-ingredients');
+            ingList.innerHTML = '';
+            currentRecipe.ingredients.forEach((item, idx) => {
+                const li = document.createElement('li');
+                li.innerHTML = `
+                    <label class="flex items-center gap-3 p-2.5 bg-white rounded-2xl border-2 border-amber-200 hover:border-amber-400 cursor-pointer transition-colors select-none">
+                        <input type="checkbox" class="w-5 h-5 accent-emerald-500 rounded cursor-pointer flex-shrink-0" onchange="toggleIngredientStyle(this)">
+                        <span class="font-bold text-gray-800 text-sm sm:text-base transition-all">${item}</span>
+                    </label>
+                `;
+                ingList.appendChild(li);
+            });
+
+            // Render stappen en laat Chef Leo het recept introduceren
+            renderSteps();
+            updateMascotSpeech(`🍳 Recept: ${currentRecipe.title}`, currentRecipe.introTip, true);
+        }
+
+        /**
+         * Streept een afgevinkt ingrediënt visueel door
+         */
+        function toggleIngredientStyle(checkbox) {
+            const textSpan = checkbox.nextElementSibling;
+            if (checkbox.checked) {
+                textSpan.classList.add('line-through', 'text-gray-400');
+            } else {
+                textSpan.classList.remove('line-through', 'text-gray-400');
+            }
+        }
+
+        /**
+         * Rendert de genummerde kookstappen en markeert de actieve stap
+         */
+        function renderSteps() {
+            if (!currentRecipe) return;
+
+            const stepsContainer = document.getElementById('detail-steps');
+            stepsContainer.innerHTML = '';
+
+            currentRecipe.steps.forEach((stepObj, index) => {
+                const isActive = index === currentStepIndex;
+                const isPast = index < currentStepIndex;
+
+                const stepDiv = document.createElement('div');
+                stepDiv.onclick = () => selectStep(index);
+                stepDiv.className = `cursor-pointer p-4 sm:p-5 rounded-2xl border-4 transition-all ${
+                    isActive 
+                        ? 'bg-amber-50 border-amber-400 shadow-md scale-[1.01]' 
+                        : isPast 
+                            ? 'bg-emerald-50/60 border-emerald-200 opacity-85' 
+                            : 'bg-gray-50 border-gray-200 hover:border-amber-200'
+                }`;
+
+                stepDiv.innerHTML = `
+                    <div class="flex items-start gap-4">
+                        <div class="w-10 h-10 rounded-full flex items-center justify-center font-display text-lg font-bold flex-shrink-0 ${
+                            isActive 
+                                ? 'bg-amber-500 text-white shadow' 
+                                : isPast 
+                                    ? 'bg-emerald-500 text-white' 
+                                    : 'bg-gray-200 text-gray-700'
+                        }">
+                            ${isPast ? '✓' : index + 1}
+                        </div>
+                        <div class="flex-1">
+                            <p class="font-bold text-gray-900 text-base sm:text-lg leading-snug">
+                                ${stepObj.text}
+                            </p>
+                            ${isActive ? `
+                                <p class="mt-2 text-xs sm:text-sm font-extrabold text-amber-800 bg-amber-200/70 inline-block px-3 py-1 rounded-xl">
+                                    💡 ${stepObj.tip}
+                                </p>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+                stepsContainer.appendChild(stepDiv);
+            });
+
+            // Update stap-indicator en knoppen
+            const totalSteps = currentRecipe.steps.length;
+            document.getElementById('step-indicator').textContent = `Stap ${currentStepIndex + 1} / ${totalSteps}`;
+            document.getElementById('prev-step-btn').disabled = currentStepIndex === 0;
+            document.getElementById('next-step-btn').disabled = currentStepIndex === totalSteps - 1;
+        }
+
+        /**
+         * Selecteert een specifieke stap en laat Chef Leo de tip voorlezen
+         */
+        function selectStep(index) {
+            currentStepIndex = index;
+            renderSteps();
+            const stepObj = currentRecipe.steps[currentStepIndex];
+            updateMascotSpeech(`👨‍🍳 Stap ${currentStepIndex + 1} van ${currentRecipe.steps.length}`, stepObj.tip, false);
+        }
+
+        /**
+         * Gaat naar de vorige of volgende stap
+         */
+        function changeStep(delta) {
+            if (!currentRecipe) return;
+            const newIndex = currentStepIndex + delta;
+            if (newIndex >= 0 && newIndex < currentRecipe.steps.length) {
+                selectStep(newIndex);
+            }
+        }
+
+        /**
+         * Keert terug naar het overzicht van alle 8 recepten
+         */
+        function showOverview() {
+            currentRecipe = null;
+            document.getElementById('detail-view').classList.add('hidden');
+            document.getElementById('overview-view').classList.remove('hidden');
+            renderOverview();
+            updateProgressBar();
+
+            const count = completedRecipeIds.length;
+            if (count === RECIPES.length) {
+                updateMascotSpeech(
+                    "👑 Meesterchef!",
+                    "WAUW! Je hebt alle 8 recepten en kookskills behaald! Je bent een echte keukenheld! Klik op een kaartje om nog eens te koken.",
+                    true
+                );
+            } else if (count > 0) {
+                updateMascotSpeech(
+                    "🌟 Lekker bezig!",
+                    `Je hebt al ${count} van de 8 recepten gemaakt (die zijn nu grijs). Kies een nieuw recept om nog een skill te leren!`,
+                    false
+                );
+            } else {
+                updateMascotSpeech(
+                    "👋 Welkom in de keuken!",
+                    "Hoi kleine chef! Ik ben Chef Leo. Kies hieronder één van de 8 lekkere recepten om een nieuwe kookskill te leren!",
+                    false
+                );
+            }
+        }
+
+        /**
+         * Markeert het huidige recept als voltooid, slaat op in localStorage en start confetti
+         */
+        function completeCurrentRecipe() {
+            if (!currentRecipe) return;
+
+            if (!completedRecipeIds.includes(currentRecipe.id)) {
+                completedRecipeIds.push(currentRecipe.id);
+                saveProgress();
+            }
+
+            updateProgressBar();
+
+            // Chef Leo juicht in zijn tekstwolkje
+            updateMascotSpeech(
+                "🎉 HOERA! Gelukt!",
+                `Fantastisch gedaan! Je hebt "${currentRecipe.title}" gemaakt en de skill "${currentRecipe.skill}" geleerd!`,
+                true
+            );
+
+            // Vul felicitatie-modal
+            document.getElementById('celebration-message').textContent = 
+                `Je hebt "${currentRecipe.title}" helemaal zelf gemaakt! Het kaartje wordt nu grijs zodat je ziet dat je deze al hebt gedaan.`;
+            document.getElementById('celebration-skill-box').textContent = 
+                `⭐ Skill behaald: ${currentRecipe.skill}`;
+
+            document.getElementById('celebration-modal').classList.remove('hidden');
+            launchConfetti();
+        }
+
+        /**
+         * Sluit de felicitatie-modal en gaat terug naar het grijze overzicht
+         */
+        function closeCelebrationAndReturn() {
+            document.getElementById('celebration-modal').classList.add('hidden');
+            showOverview();
+        }
+
+        /**
+         * Modal functies voor het resetten van voortgang
+         */
+        function openResetModal() {
+            document.getElementById('reset-modal').classList.remove('hidden');
+        }
+        function closeResetModal() {
+            document.getElementById('reset-modal').classList.add('hidden');
+        }
+        function confirmResetProgress() {
+            completedRecipeIds = [];
+            saveProgress();
+            closeResetModal();
+            showOverview();
+            updateMascotSpeech(
+                "🔄 Alles weer fris!",
+                "Alle recepten staan weer klaar om opnieuw gemaakt te worden. Welke kies je als eerste?",
+                true
+            );
+        }
+
+        /**
+         * Eenvoudige, kleurrijke Confetti-animatie op HTML5 Canvas
+         */
+        function launchConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const colors = ['#F59E0B', '#10B981', '#EF4444', '#3B82F6', '#EC4899', '#8B5CF6'];
+            const pieces = [];
+
+            for (let i = 0; i < 120; i++) {
+                pieces.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    w: Math.random() * 12 + 6,
+                    h: Math.random() * 8 + 4,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    speedY: Math.random() * 4 + 3,
+                    speedX: Math.random() * 4 - 2,
+                    rotation: Math.random() * 360,
+                    rotationSpeed: Math.random() * 8 - 4
+                });
+            }
+
+            let animationFrameId;
+            let frames = 0;
+
+            function animateConfetti() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                frames++;
+
+                pieces.forEach((p) => {
+                    p.y += p.speedY;
+                    p.x += p.speedX;
+                    p.rotation += p.rotationSpeed;
+
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate((p.rotation * Math.PI) / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+                });
+
+                if (frames < 160) {
+                    animationFrameId = requestAnimationFrame(animateConfetti);
+                } else {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    cancelAnimationFrame(animationFrameId);
+                }
+            }
+
+            animateConfetti();
+        }
+    </script>
+</body>
+</html>
