@@ -3,7 +3,7 @@
 ## Klantwens
 Ouders met kinderen tussen de 7 en 10 jaar die hun kinderen veilig willen laten leren koken.
 ## Hoofdissues
-- [D) Klantvraag en ontwerp]([https://github.com/Loladorrestein/kookkanjers/issues/11)
+- [D) Klantvraag en ontwerp](https://github.com/Loladorrestein/kookkanjers/issues/11)
 - [E) Bouw en eerste tests](https://github.com/Loladorrestein/kookkanjers/issues/12)
 - [I) Verbetering en hertests](https://github.com/TEAM/REPO/issues/NUMMER-I)
 - [M) Uitleg en samenwerking](https://github.com/TEAM/REPO/issues/NUMMER-M)
